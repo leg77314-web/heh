@@ -1,0 +1,109 @@
+// =======================================
+// Medical Radiation Mod (FULL)
+// Requires: biology.js
+// =======================================
+
+
+// ===== LEAD SHIELD (CHẶN TIA X) =====
+elements.lead_shield = {
+    name: "Lead Shield",
+    color: "#5a5a5a",
+    category: "solids",
+    state: "solid",
+    density: 11340,
+    hardness: 0.9,
+    tempHigh: 327,
+    stateHigh: "molten_lead",
+    breakInto: "lead",
+};
+
+
+// ===== PROTON RAY (HỒI BRAIN) =====
+elements.proton_ray = {
+    name: "Proton Ray",
+    color: "#00eaff",
+    category: "energy",
+    state: "gas",
+    temp: 100000,
+    behavior: [
+        "XX|XX|XX",
+        "XX|DL:proton_ray|XX",
+        "XX|XX|XX"
+    ],
+    tick: function(pixel) {
+
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+
+                let x = pixel.x + dx;
+                let y = pixel.y + dy;
+
+                if (!isEmpty(x, y, true)) {
+                    let other = pixelMap[x][y];
+
+                    // Diệt ung thư (có sẵn trong Sandboxels)
+                    if (other.element === "cancer") {
+                        deletePixel(x, y);
+                    }
+
+                    // CHỈ brain được phục hồi
+                    if (other.element === "brain") {
+                        if (other.health !== undefined) {
+                            other.health = 100;
+                        }
+                        other.temp = 37;
+                    }
+                }
+            }
+        }
+
+        deletePixel(pixel.x, pixel.y);
+    }
+};
+
+
+// ===== X-RAY (PHÁ MÔ, BỊ CHẶN) =====
+elements.x_ray = {
+    name: "X-Ray",
+    color: "#ffe600",
+    category: "energy",
+    state: "gas",
+    temp: 100000,
+    behavior: [
+        "XX|XX|XX",
+        "XX|DL:x_ray|XX",
+        "XX|XX|XX"
+    ],
+    tick: function(pixel) {
+
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+
+                let x = pixel.x + dx;
+                let y = pixel.y + dy;
+
+                if (!isEmpty(x, y, true)) {
+                    let other = pixelMap[x][y];
+
+                    // BỊ CHẶN BỞI LEAD SHIELD
+                    if (other.element === "lead_shield") {
+                        deletePixel(pixel.x, pixel.y);
+                        return;
+                    }
+
+                    // Diệt ung thư
+                    if (other.element === "cancer") {
+                        deletePixel(x, y);
+                    }
+
+                    // Phá brain
+                    if (other.element === "brain") {
+                        changePixel(other, "dead");
+                    }
+                }
+            }
+        }
+
+        deletePixel(pixel.x, pixel.y);
+    }
+};
